@@ -1,18 +1,28 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import axios from 'axios';
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const navigate = useNavigate()
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Mock authentication – in Phase 2 we'll call real API
-    if (email && password) {
-      navigate('/dashboard')
-    }
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  try {
+    const response = await axios.post(`${import.meta.env.VITE_USER_SERVICE_URL}/api/auth/login`, {
+      email,
+      password
+    });
+    const { token, user } = response.data;
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(user));
+    navigate('/dashboard');
+  } catch (error) {
+    console.error('Login failed:', error);
+    alert('Login failed. Check credentials.');
   }
+};
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">

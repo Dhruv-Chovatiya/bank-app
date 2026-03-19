@@ -1,25 +1,31 @@
-import { useState } from 'react'
+import { useState } from 'react';
+import axios from 'axios';
 
 export default function Chatbot() {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<{ text: string; sender: 'user' | 'bot' }[]>([
     { text: 'Hi! How can I help you today?', sender: 'bot' },
-  ])
-  const [input, setInput] = useState('')
+  ]);
+  const [input, setInput] = useState('');
 
-  const handleSend = () => {
-    if (!input.trim()) return
-    // Add user message
-    const userMsg = { text: input, sender: 'user' as const }
-    setMessages(prev => [...prev, userMsg])
-    setInput('')
+  const handleSend = async () => {
+    if (!input.trim()) return;
+    const userMsg = { text: input, sender: 'user' as const };
+    setMessages(prev => [...prev, userMsg]);
+    setInput('');
 
-    // Mock bot response (will be replaced by API call later)
-    setTimeout(() => {
-      const botMsg = { text: 'Thanks for your message. Our team will get back to you soon.', sender: 'bot' as const }
-      setMessages(prev => [...prev, botMsg])
-    }, 500)
-  }
+    try {
+      const response = await axios.post(`${import.meta.env.VITE_CHATBOT_SERVICE_URL}/api/chat`, {
+        message: input
+      });
+      const botMsg = { text: response.data.reply, sender: 'bot' as const };
+      setMessages(prev => [...prev, botMsg]);
+    } catch (error) {
+      console.error('Chatbot error:', error);
+      const botMsg = { text: 'Sorry, I am having trouble connecting.', sender: 'bot' as const };
+      setMessages(prev => [...prev, botMsg]);
+    }
+  };
 
   return (
     <>
